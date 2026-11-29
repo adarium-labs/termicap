@@ -12,8 +12,12 @@ with Termicap.Mouse; use Termicap.Mouse;
 with Termicap.Mouse.IO;
 with Termicap.DECRPM;
 use Termicap;
+with Test_Support;
 
 package body Test_Mouse is
+
+   function Encoding_Id is new Test_Support.Opaque (Mouse_Encoding);
+   function Int_Id is new Test_Support.Opaque (Integer);
 
    use type Termicap.DECRPM.Mode_Status;
 
@@ -170,11 +174,11 @@ package body Test_Mouse is
    procedure Test_Encoding_Ordering (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Unknown < None, "FUNC-MSE-001: Unknown < None");
-      Assert (None < X10, "FUNC-MSE-001: None < X10");
-      Assert (X10 < URXVT, "FUNC-MSE-001: X10 < URXVT");
-      Assert (URXVT < SGR, "FUNC-MSE-001: URXVT < SGR");
-      Assert (SGR < SGR_Pixels, "FUNC-MSE-001: SGR < SGR_Pixels");
+      Assert (Encoding_Id (Unknown) < Encoding_Id (None), "FUNC-MSE-001: Unknown < None");
+      Assert (Encoding_Id (None) < Encoding_Id (X10), "FUNC-MSE-001: None < X10");
+      Assert (Encoding_Id (X10) < Encoding_Id (URXVT), "FUNC-MSE-001: X10 < URXVT");
+      Assert (Encoding_Id (URXVT) < Encoding_Id (SGR), "FUNC-MSE-001: URXVT < SGR");
+      Assert (Encoding_Id (SGR) < Encoding_Id (SGR_Pixels), "FUNC-MSE-001: SGR < SGR_Pixels");
    end Test_Encoding_Ordering;
 
 
@@ -266,37 +270,37 @@ package body Test_Mouse is
    procedure Test_Mode_X10_Value (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (MODE_MOUSE_X10 = 1000, "FUNC-MSE-003: MODE_MOUSE_X10 should equal 1000");
+      Assert (Int_Id (MODE_MOUSE_X10) = 1000, "FUNC-MSE-003: MODE_MOUSE_X10 should equal 1000");
    end Test_Mode_X10_Value;
 
    procedure Test_Mode_Button_Event_Value (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (MODE_MOUSE_BUTTON_EVENT = 1002, "FUNC-MSE-003: MODE_MOUSE_BUTTON_EVENT should equal 1002");
+      Assert (Int_Id (MODE_MOUSE_BUTTON_EVENT) = 1002, "FUNC-MSE-003: MODE_MOUSE_BUTTON_EVENT should equal 1002");
    end Test_Mode_Button_Event_Value;
 
    procedure Test_Mode_Any_Event_Value (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (MODE_MOUSE_ANY_EVENT = 1003, "FUNC-MSE-003: MODE_MOUSE_ANY_EVENT should equal 1003");
+      Assert (Int_Id (MODE_MOUSE_ANY_EVENT) = 1003, "FUNC-MSE-003: MODE_MOUSE_ANY_EVENT should equal 1003");
    end Test_Mode_Any_Event_Value;
 
    procedure Test_Mode_URXVT_Value (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (MODE_MOUSE_URXVT = 1015, "FUNC-MSE-003: MODE_MOUSE_URXVT should equal 1015");
+      Assert (Int_Id (MODE_MOUSE_URXVT) = 1015, "FUNC-MSE-003: MODE_MOUSE_URXVT should equal 1015");
    end Test_Mode_URXVT_Value;
 
    procedure Test_Mode_SGR_Value (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (MODE_MOUSE_SGR = 1006, "FUNC-MSE-003: MODE_MOUSE_SGR should equal 1006");
+      Assert (Int_Id (MODE_MOUSE_SGR) = 1006, "FUNC-MSE-003: MODE_MOUSE_SGR should equal 1006");
    end Test_Mode_SGR_Value;
 
    procedure Test_Mode_SGR_Pixels_Value (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (MODE_MOUSE_SGR_PIXELS = 1016, "FUNC-MSE-003: MODE_MOUSE_SGR_PIXELS should equal 1016");
+      Assert (Int_Id (MODE_MOUSE_SGR_PIXELS) = 1016, "FUNC-MSE-003: MODE_MOUSE_SGR_PIXELS should equal 1016");
    end Test_Mode_SGR_Pixels_Value;
 
 
@@ -307,13 +311,14 @@ package body Test_Mouse is
    procedure Test_Timeout_Value (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (MOUSE_PROBE_TIMEOUT_MS = 1_000, "FUNC-MSE-013: MOUSE_PROBE_TIMEOUT_MS should equal 1000");
+      Assert (Int_Id (MOUSE_PROBE_TIMEOUT_MS) = 1_000, "FUNC-MSE-013: MOUSE_PROBE_TIMEOUT_MS should equal 1000");
    end Test_Timeout_Value;
 
    procedure Test_Timeout_At_Least_100 (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (MOUSE_PROBE_TIMEOUT_MS >= 100, "FUNC-MSE-013: MOUSE_PROBE_TIMEOUT_MS must be >= 100 (spec minimum)");
+      Assert
+        (Int_Id (MOUSE_PROBE_TIMEOUT_MS) >= 100, "FUNC-MSE-013: MOUSE_PROBE_TIMEOUT_MS must be >= 100 (spec minimum)");
    end Test_Timeout_At_Least_100;
 
 
@@ -745,10 +750,12 @@ package body Test_Mouse is
       Result : Mouse_Capabilities;
    begin
       Result := Termicap.Mouse.IO.Detect_Mouse_Protocols;
-      --  Verify the result is a valid Mouse_Capabilities (fields in range).
+      --  Canonical interpretation (termicap-mouse.ads): no probe issued means
+      --  Probed = False and Best_Encoding = Unknown. A valid-range check on the
+      --  enumeration is implied by its type, so test the documented invariant.
       Assert
-        (Result.Best_Encoding in Mouse_Encoding'Range,
-         "FUNC-MSE-014: Detect_Mouse_Protocols Best_Encoding in valid range");
+        (Result.Probed or else Result.Best_Encoding = Unknown,
+         "FUNC-MSE-014: Best_Encoding must be Unknown when Probed = False");
    end Test_Detect_No_Exception;
 
    procedure Test_Detect_Cache_Consistency (T : in out AUnit.Test_Cases.Test_Case'Class) is
