@@ -1,3 +1,4 @@
+# Lands on main by fast-forward push, not by pull request: later pull requests carry tools/ci/check_dco.sh.
 name: DCO
 # Checks the Developer Certificate of Origin sign-off of every commit of a pull request.
 # Pull requests only: the check does not run on pushes.
