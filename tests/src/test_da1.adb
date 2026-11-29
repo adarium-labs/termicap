@@ -12,9 +12,6 @@ with Termicap.DA1;         use Termicap.DA1;
 with Termicap.OSC.Parsing;
 use Termicap.OSC.Parsing;
 
---  Bring equality operators into scope for VT_Level comparisons.
-use type Termicap.DA1.VT_Level;
-
 package body Test_DA1 is
 
    overriding
