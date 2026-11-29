@@ -24,7 +24,7 @@ conformance shims are all welcome.
 ```bash
 alr build                                # the library, from the repository root
 cd tests && alr build && ./bin/termicap_tests
-./tools/format_code.sh                   # gnatformat on the Ada sources
+./tools/format_code.sh                   # gnatformat on the library sources of termicap.gpr
 ```
 
 The full list of gates, and what is not enforced yet, is in

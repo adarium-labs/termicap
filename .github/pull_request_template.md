@@ -21,7 +21,7 @@ Tools: <!-- for example Claude Code or Claude Opus; no version needed -->
 - [ ] `alr build` in the repository root gives no compiler warning
 - [ ] The test suite passes: `cd tests && alr build && ./bin/termicap_tests`
 - [ ] A test covers the change; a bug fix comes with a regression test where one fits
-- [ ] `./tools/format_code.sh` has been run on the Ada sources touched
+- [ ] `./tools/format_code.sh` has been run if the library sources of `termicap.gpr` changed
 - [ ] New Ada files carry the SPDX licence header
 - [ ] Platform-specific code (`src/posix/`, `src/windows/`) is tested on the platform(s)
   concerned, or the description says it is not

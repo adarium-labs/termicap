@@ -51,7 +51,7 @@ The same gates apply to every change. The gates that exist in this repository ar
 - `alr build` in the repository root, with no compiler warning (the build enables
   `-gnatwa`; warnings are not errors);
 - the test suite: `cd tests && alr build && ./bin/termicap_tests`, which must pass;
-- `./tools/format_code.sh` (gnatformat) on the Ada sources you touch;
+- `./tools/format_code.sh` (gnatformat) when the library sources of `termicap.gpr` change;
 - `tools/generate_trace_matrix.sh` when requirements or `@relation` annotations change, with
   the regenerated matrix reviewed.
 
