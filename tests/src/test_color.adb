@@ -10,8 +10,11 @@ with AUnit.Test_Cases; use AUnit.Test_Cases.Registration;
 
 with Termicap.Color;       use Termicap.Color;
 with Termicap.Environment; use Termicap.Environment;
+with Test_Support;
 
 package body Test_Color is
+
+   function Level_Id is new Test_Support.Opaque (Color_Level);
 
    overriding
    function Name (T : Test_Case) return AUnit.Message_String is
@@ -161,10 +164,10 @@ package body Test_Color is
    begin
       Assert (Color_Level'First = None, "Color_Level'First should be None");
       Assert (Color_Level'Last = True_Color, "Color_Level'Last should be True_Color");
-      Assert (None < Basic_16, "None should be less than Basic_16");
-      Assert (Basic_16 < Extended_256, "Basic_16 should be less than Extended_256");
-      Assert (Extended_256 < True_Color, "Extended_256 should be less than True_Color");
-      Assert (None < True_Color, "None should be less than True_Color");
+      Assert (Level_Id (None) < Level_Id (Basic_16), "None should be less than Basic_16");
+      Assert (Level_Id (Basic_16) < Level_Id (Extended_256), "Basic_16 should be less than Extended_256");
+      Assert (Level_Id (Extended_256) < Level_Id (True_Color), "Extended_256 should be less than True_Color");
+      Assert (Level_Id (None) < Level_Id (True_Color), "None should be less than True_Color");
    end Test_Color_Level_Ordering;
 
    procedure Test_Color_Level_Max (T : in out AUnit.Test_Cases.Test_Case'Class) is
