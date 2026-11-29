@@ -1,0 +1,39 @@
+name: DCO
+# Checks the Developer Certificate of Origin sign-off of every commit of a pull request.
+# Pull requests only: the check does not run on pushes.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  dco:
+    name: Developer Certificate of Origin
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # The checkout is the BASE commit, so the checker that runs is the one reviewed on the base branch.
+      # The default pull_request checkout is the merge commit, which carries the pull request's own files.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch the pull request head commits
+        env:
+          # Numbers and SHAs only. Titles, bodies, commit messages and branch names are author-controlled:
+          # never interpolate them with ${{ }} in run:.
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
+          test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
+      - name: Check the Signed-off-by trailer of every commit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: tools/ci/check_dco.sh "$BASE_SHA" "$HEAD_SHA"
