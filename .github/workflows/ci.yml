@@ -49,21 +49,21 @@ jobs:
           path: ~/.local/share/alire
           key: alire-${{ runner.os }}-${{ hashFiles('**/alire.toml') }}
           restore-keys: alire-${{ runner.os }}-
-      # The compiler messages are counted and reported, not yet failed on: the library
-      # compiles with -gnatwa and currently emits a few warnings. Make the count blocking
-      # (test "$n" -eq 0) once they are fixed.
+      # Zero compiler message is blocking: every warning or error fails the job.
       - name: Build, dev profile
         run: |
           set -o pipefail
           alr build 2>&1 | tee build-dev.log
           n=$(grep -cE 'warning:|error:' build-dev.log || true)
           echo "dev profile: $n compiler message(s)" >> "$GITHUB_STEP_SUMMARY"
+          test "$n" -eq 0
       - name: Build, release profile
         run: |
           set -o pipefail
           alr build --release 2>&1 | tee build-release.log
           n=$(grep -cE 'warning:|error:' build-release.log || true)
           echo "release profile: $n compiler message(s)" >> "$GITHUB_STEP_SUMMARY"
+          test "$n" -eq 0
 
   tests:
     name: AUnit suite
@@ -84,9 +84,14 @@ jobs:
           path: ~/.local/share/alire
           key: alire-${{ runner.os }}-${{ hashFiles('**/alire.toml') }}
           restore-keys: alire-${{ runner.os }}-
-      - name: Build the test runner
+      - name: Build the test runner (zero compiler message)
         working-directory: tests
-        run: alr build
+        run: |
+          set -o pipefail
+          alr build 2>&1 | tee build.log
+          n=$(grep -cE 'warning:|error:' build.log || true)
+          echo "test build: $n compiler message(s)" >> "$GITHUB_STEP_SUMMARY"
+          test "$n" -eq 0
       - name: Run the suite
         working-directory: tests
         run: |
@@ -126,6 +131,11 @@ jobs:
       - name: Build da1_demo (generates its configuration)
         working-directory: examples/da1_demo
         run: alr build
-      - name: Build the examples aggregate
+      - name: Build the examples aggregate (zero compiler message)
         working-directory: examples
-        run: alr build
+        run: |
+          set -o pipefail
+          alr build 2>&1 | tee build.log
+          n=$(grep -cE 'warning:|error:' build.log || true)
+          echo "examples: $n compiler message(s)" >> "$GITHUB_STEP_SUMMARY"
+          test "$n" -eq 0
