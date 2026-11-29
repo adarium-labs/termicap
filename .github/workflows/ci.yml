@@ -8,6 +8,8 @@
 # the sparklib 15.1.0 crate that this crate depends on, and gnat_native 15.1.2 is the compiler
 # the Alire crates resolve to.
 #
+# Every build step counts the diagnostics of its log with tools/ci/count_diagnostics.sh.
+#
 # Not run here: the SPARK proof (the repository has no proof gate yet, see AI_POLICY.md), the
 # coverage target, and the Windows build.
 name: CI
@@ -54,14 +56,14 @@ jobs:
         run: |
           set -o pipefail
           alr build 2>&1 | tee build-dev.log
-          n=$(grep -cE 'warning:|error:' build-dev.log || true)
+          n=$(tools/ci/count_diagnostics.sh build-dev.log)
           echo "dev profile: $n compiler message(s)" >> "$GITHUB_STEP_SUMMARY"
           test "$n" -eq 0
       - name: Build, release profile
         run: |
           set -o pipefail
           alr build --release 2>&1 | tee build-release.log
-          n=$(grep -cE 'warning:|error:' build-release.log || true)
+          n=$(tools/ci/count_diagnostics.sh build-release.log)
           echo "release profile: $n compiler message(s)" >> "$GITHUB_STEP_SUMMARY"
           test "$n" -eq 0
 
@@ -89,7 +91,7 @@ jobs:
         run: |
           set -o pipefail
           alr build 2>&1 | tee build.log
-          n=$(grep -cE 'warning:|error:' build.log || true)
+          n=$(../tools/ci/count_diagnostics.sh build.log)
           echo "test build: $n compiler message(s)" >> "$GITHUB_STEP_SUMMARY"
           test "$n" -eq 0
       - name: Run the suite
@@ -128,14 +130,19 @@ jobs:
           path: ~/.local/share/alire
           key: alire-${{ runner.os }}-${{ hashFiles('**/alire.toml') }}
           restore-keys: alire-${{ runner.os }}-
-      - name: Build da1_demo (generates its configuration)
+      - name: Build da1_demo (generates its configuration, zero compiler message)
         working-directory: examples/da1_demo
-        run: alr build
+        run: |
+          set -o pipefail
+          alr build 2>&1 | tee build.log
+          n=$(../../tools/ci/count_diagnostics.sh build.log)
+          echo "da1_demo: $n compiler message(s)" >> "$GITHUB_STEP_SUMMARY"
+          test "$n" -eq 0
       - name: Build the examples aggregate (zero compiler message)
         working-directory: examples
         run: |
           set -o pipefail
           alr build 2>&1 | tee build.log
-          n=$(grep -cE 'warning:|error:' build.log || true)
+          n=$(../tools/ci/count_diagnostics.sh build.log)
           echo "examples: $n compiler message(s)" >> "$GITHUB_STEP_SUMMARY"
           test "$n" -eq 0
