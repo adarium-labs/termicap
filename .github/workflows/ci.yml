@@ -1,0 +1,131 @@
+# Continuous integration for Termicap, on Linux only.
+#
+#   library   builds the library in the dev and the release profiles
+#   tests     builds the AUnit suite, runs it, and fails on any failed assertion or unexpected error
+#   examples  builds the example programs; da1_demo first, because it generates its own configuration
+#
+# Toolchain pins mirror Aclida's CI: setup-alire 2.1.1 ships the stable-1.4.0 index, which carries
+# the sparklib 15.1.0 crate that this crate depends on, and gnat_native 15.1.2 is the compiler
+# the Alire crates resolve to.
+#
+# Not run here: the SPARK proof (the repository has no proof gate yet, see AI_POLICY.md), the
+# coverage target, and the Windows build.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ALIRE_VERSION: '2.1.1'
+  ALIRE_TOOLCHAIN: 'gnat_native=15.1.2 gprbuild'
+
+jobs:
+  library:
+    name: library (dev and release profiles)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: alire-project/setup-alire@v4
+        with:
+          version: ${{ env.ALIRE_VERSION }}
+          toolchain: ${{ env.ALIRE_TOOLCHAIN }}
+          alr-version: ${{ env.ALIRE_VERSION }}
+      - name: Cache Alire releases
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/alire
+          key: alire-${{ runner.os }}-${{ hashFiles('**/alire.toml') }}
+          restore-keys: alire-${{ runner.os }}-
+      # The compiler messages are counted and reported, not yet failed on: the library
+      # compiles with -gnatwa and currently emits a few warnings. Make the count blocking
+      # (test "$n" -eq 0) once they are fixed.
+      - name: Build, dev profile
+        run: |
+          set -o pipefail
+          alr build 2>&1 | tee build-dev.log
+          n=$(grep -cE 'warning:|error:' build-dev.log || true)
+          echo "dev profile: $n compiler message(s)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Build, release profile
+        run: |
+          set -o pipefail
+          alr build --release 2>&1 | tee build-release.log
+          n=$(grep -cE 'warning:|error:' build-release.log || true)
+          echo "release profile: $n compiler message(s)" >> "$GITHUB_STEP_SUMMARY"
+
+  tests:
+    name: AUnit suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: alire-project/setup-alire@v4
+        with:
+          version: ${{ env.ALIRE_VERSION }}
+          toolchain: ${{ env.ALIRE_TOOLCHAIN }}
+          alr-version: ${{ env.ALIRE_VERSION }}
+      - name: Cache Alire releases
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/alire
+          key: alire-${{ runner.os }}-${{ hashFiles('**/alire.toml') }}
+          restore-keys: alire-${{ runner.os }}-
+      - name: Build the test runner
+        working-directory: tests
+        run: alr build
+      - name: Run the suite
+        working-directory: tests
+        run: |
+          set -o pipefail
+          ./bin/termicap_tests 2>&1 | tee suite.log
+          # AUnit's Test_Runner exits 0 whatever the outcome, so read its summary lines.
+          total=$(sed -n 's/^Total Tests Run: *//p' suite.log)
+          failed=$(sed -n 's/^Failed Assertions: *//p' suite.log)
+          errors=$(sed -n 's/^Unexpected Errors: *//p' suite.log)
+          echo "total=$total failed=$failed unexpected=$errors" >> "$GITHUB_STEP_SUMMARY"
+          test -n "$total"
+          test -n "$failed"
+          test -n "$errors"
+          test "$total" -gt 0
+          test "$failed" -eq 0
+          test "$errors" -eq 0
+
+  examples:
+    name: examples
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: alire-project/setup-alire@v4
+        with:
+          version: ${{ env.ALIRE_VERSION }}
+          toolchain: ${{ env.ALIRE_TOOLCHAIN }}
+          alr-version: ${{ env.ALIRE_VERSION }}
+      - name: Cache Alire releases
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/alire
+          key: alire-${{ runner.os }}-${{ hashFiles('**/alire.toml') }}
+          restore-keys: alire-${{ runner.os }}-
+      - name: Build da1_demo (generates its configuration)
+        working-directory: examples/da1_demo
+        run: alr build
+      - name: Build the examples aggregate
+        working-directory: examples
+        run: alr build
