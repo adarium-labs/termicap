@@ -7,6 +7,7 @@
 
 with AUnit.Run;
 with AUnit.Reporter.Text;
+with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 
 with Test_BG_Query;
@@ -36,35 +37,44 @@ with Test_XTVERSION;
 
 procedure Termicap_Tests is
 
+   --  Named access type so the allocators below do not use an anonymous access
+   --  type (-gnatw_a); Add forwards to AUnit.Test_Suites.Add_Test.
+   type Test_Case_Access is access all AUnit.Test_Cases.Test_Case'Class;
+
+   procedure Add (Suite : AUnit.Test_Suites.Access_Test_Suite; Test : Test_Case_Access) is
+   begin
+      AUnit.Test_Suites.Add_Test (Suite, Test);
+   end Add;
+
    function All_Tests return AUnit.Test_Suites.Access_Test_Suite;
 
    function All_Tests return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite := AUnit.Test_Suites.New_Suite;
    begin
-      AUnit.Test_Suites.Add_Test (Result, new Test_Capabilities.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_Environment.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_Environment_Capture.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_TTY.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_Color.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_Dimensions.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_Unicode.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_Terminal_Id.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_Downsampling.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_Override.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_OSC_Parsing.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_BG_Query.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_DA1.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_DECRPM.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_Dark_Light.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_XTVERSION.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_Keyboard_Parsers.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_Win32_Color.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_Win32_Cygwin.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_Win32_VT_Classifier.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_OSC_Session_Windows.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_FGPGRP.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_Cell_Width.Test_Case);
-      AUnit.Test_Suites.Add_Test (Result, new Test_Graphics.Test_Case);
+      Add (Result, new Test_Capabilities.Test_Case);
+      Add (Result, new Test_Environment.Test_Case);
+      Add (Result, new Test_Environment_Capture.Test_Case);
+      Add (Result, new Test_TTY.Test_Case);
+      Add (Result, new Test_Color.Test_Case);
+      Add (Result, new Test_Dimensions.Test_Case);
+      Add (Result, new Test_Unicode.Test_Case);
+      Add (Result, new Test_Terminal_Id.Test_Case);
+      Add (Result, new Test_Downsampling.Test_Case);
+      Add (Result, new Test_Override.Test_Case);
+      Add (Result, new Test_OSC_Parsing.Test_Case);
+      Add (Result, new Test_BG_Query.Test_Case);
+      Add (Result, new Test_DA1.Test_Case);
+      Add (Result, new Test_DECRPM.Test_Case);
+      Add (Result, new Test_Dark_Light.Test_Case);
+      Add (Result, new Test_XTVERSION.Test_Case);
+      Add (Result, new Test_Keyboard_Parsers.Test_Case);
+      Add (Result, new Test_Win32_Color.Test_Case);
+      Add (Result, new Test_Win32_Cygwin.Test_Case);
+      Add (Result, new Test_Win32_VT_Classifier.Test_Case);
+      Add (Result, new Test_OSC_Session_Windows.Test_Case);
+      Add (Result, new Test_FGPGRP.Test_Case);
+      Add (Result, new Test_Cell_Width.Test_Case);
+      Add (Result, new Test_Graphics.Test_Case);
       return Result;
    end All_Tests;
 
