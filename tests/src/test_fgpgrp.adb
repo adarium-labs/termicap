@@ -9,8 +9,11 @@ with AUnit.Assertions;              use AUnit.Assertions;
 with AUnit.Test_Cases; use AUnit.Test_Cases.Registration;
 
 with Termicap.OSC; use Termicap.OSC;
+with Test_Support;
 
 package body Test_FGPGRP is
+
+   function Status_Id is new Test_Support.Opaque (Session_Status);
 
    overriding
    function Name (T : Test_Case) return AUnit.Message_String is
@@ -121,16 +124,16 @@ package body Test_FGPGRP is
 
    procedure Test_Session_Not_Foreground_Ne_OK (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      --  Assign to a variable rather than a constant so GNAT cannot fold the
-      --  comparison to a compile-time True and emit a spurious warning.
-      NF : Session_Status := Session_Not_Foreground;
+      --  Routed through Status_Id so GNAT cannot fold the comparison to a
+      --  compile-time True and emit a spurious warning.
+      NF : constant Session_Status := Status_Id (Session_Not_Foreground);
    begin
       Assert (NF /= Session_OK, "Session_Not_Foreground must be distinct from Session_OK (FUNC-FGP-008)");
    end Test_Session_Not_Foreground_Ne_OK;
 
    procedure Test_Session_Not_Foreground_Ne_No_Terminal (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      NF : Session_Status := Session_Not_Foreground;
+      NF : constant Session_Status := Status_Id (Session_Not_Foreground);
    begin
       Assert
         (NF /= Session_No_Terminal, "Session_Not_Foreground must be distinct from Session_No_Terminal (FUNC-FGP-008)");
@@ -138,7 +141,7 @@ package body Test_FGPGRP is
 
    procedure Test_Session_Not_Foreground_Ne_Save_Failed (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      NF : Session_Status := Session_Not_Foreground;
+      NF : constant Session_Status := Status_Id (Session_Not_Foreground);
    begin
       Assert
         (NF /= Session_Save_Failed, "Session_Not_Foreground must be distinct from Session_Save_Failed (FUNC-FGP-008)");
@@ -146,7 +149,7 @@ package body Test_FGPGRP is
 
    procedure Test_Session_Not_Foreground_Ne_Raw_Failed (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      NF : Session_Status := Session_Not_Foreground;
+      NF : constant Session_Status := Status_Id (Session_Not_Foreground);
    begin
       Assert
         (NF /= Session_Raw_Failed, "Session_Not_Foreground must be distinct from Session_Raw_Failed (FUNC-FGP-008)");
@@ -154,7 +157,7 @@ package body Test_FGPGRP is
 
    procedure Test_Session_Not_Foreground_Ne_Already_Active (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      NF : Session_Status := Session_Not_Foreground;
+      NF : constant Session_Status := Status_Id (Session_Not_Foreground);
    begin
       Assert
         (NF /= Session_Already_Active,
@@ -201,13 +204,10 @@ package body Test_FGPGRP is
          --  A real terminal FD is available; the call must return without exception.
          Result := Is_Foreground_Process (FD);
          --  Result may be True (foreground) or False (background/CI); both are valid.
-         --  We verify the call completed without exception by checking that the
-         --  Boolean result equals itself when compared via an intermediate variable.
-         declare
-            Check : Boolean := Result;
-         begin
-            Assert (Check = Result, "Is_Foreground_Process must return a Boolean value (FUNC-FGP-004)");
-         end;
+         --  The answer for an unchanged descriptor must be stable across calls.
+         Assert
+           (Is_Foreground_Process (FD) = Result,
+            "Is_Foreground_Process must return the same answer for the same descriptor (FUNC-FGP-004)");
          Close_Terminal (FD);
       end if;
    end Test_Is_Foreground_Returns_Boolean;
