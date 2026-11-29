@@ -19,7 +19,7 @@ jobs:
     steps:
       # The checkout is the BASE commit, so the checker that runs is the one reviewed on the base branch.
       # The default pull_request checkout is the merge commit, which carries the pull request's own files.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
