@@ -30,8 +30,8 @@ if [ "$#" -ne 1 ] || [ ! -r "$1" ]; then
 	exit 2
 fi
 
-pattern='^[^ :]+\.(ads|adb|gpr):[0-9]+:[0-9]+: (warning|error|\(style\)|info|low|medium|high)'
-pattern="$pattern|^[^ :]+\\.gpr:[0-9]+:[0-9]+: "
+pattern='^.+\.(ads|adb|gpr):[0-9]+:[0-9]+: (warning|error|\(style\)|info|low|medium|high)'
+pattern="$pattern|^.+\\.gpr:[0-9]+:[0-9]+: "
 pattern="$pattern|^(gprbuild|gnatmake|gnatbind|gnatlink|gcc): (warning|error): "
 
 grep -E "$pattern" "$1" >&2 || true

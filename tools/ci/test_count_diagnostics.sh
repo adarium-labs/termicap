@@ -55,6 +55,12 @@ gprbuild: *** compilation phase failed
 ERROR: Compilation failed.
 EOF
 
+expect "GNAT warning, path with a space" 1 <<'EOF'
+Compile
+   [Ada]          demo.adb
+dir with space/demo.adb:12:3: warning: variable "X" is not referenced [-gnatwu]
+EOF
+
 expect "project file error" 1 <<'EOF'
 p.gpr:3:08: undefined attribute "bogus"
 gprbuild: "/tmp/gprt/p.gpr" processing failed
