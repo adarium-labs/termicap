@@ -189,7 +189,7 @@ More demos sit in [`examples/`](examples/) (background-color querying, dark/ligh
 alr build
 
 # Run the test suite (>95% coverage target)
-cd tests && alr build && ./tests/bin/termicap_tests
+cd tests && alr build && ./bin/termicap_tests
 
 # Build the example programs
 cd examples && alr build
