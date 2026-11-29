@@ -10,8 +10,11 @@ with AUnit.Test_Cases; use AUnit.Test_Cases.Registration;
 
 with Termicap.Unicode;     use Termicap.Unicode;
 with Termicap.Environment; use Termicap.Environment;
+with Test_Support;
 
 package body Test_Unicode is
+
+   function Level_Id is new Test_Support.Opaque (Unicode_Level);
 
    overriding
    function Name (T : Test_Case) return AUnit.Message_String is
@@ -168,9 +171,9 @@ package body Test_Unicode is
    begin
       Assert (Unicode_Level'First = None, "Unicode_Level'First should be None");
       Assert (Unicode_Level'Last = Extended, "Unicode_Level'Last should be Extended");
-      Assert (None < Basic, "None should be less than Basic");
-      Assert (Basic < Extended, "Basic should be less than Extended");
-      Assert (None < Extended, "None should be less than Extended");
+      Assert (Level_Id (None) < Level_Id (Basic), "None should be less than Basic");
+      Assert (Level_Id (Basic) < Level_Id (Extended), "Basic should be less than Extended");
+      Assert (Level_Id (None) < Level_Id (Extended), "None should be less than Extended");
    end Test_Unicode_Level_Ordering;
 
    procedure Test_Unicode_Level_Max (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -271,7 +274,7 @@ package body Test_Unicode is
 
    procedure Test_Locale_All_Absent_None (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Env : Environment := EMPTY_ENVIRONMENT;
+      Env : constant Environment := EMPTY_ENVIRONMENT;
    begin
       Assert (Detect_Unicode_Level (Env) = None, "All locale vars absent with no other signals should return None");
    end Test_Locale_All_Absent_None;
@@ -502,7 +505,7 @@ package body Test_Unicode is
 
    procedure Test_Priority_Empty_Environment_None (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Env : Environment := EMPTY_ENVIRONMENT;
+      Env : constant Environment := EMPTY_ENVIRONMENT;
    begin
       Assert (Detect_Unicode_Level (Env) = None, "Empty environment should return None");
    end Test_Priority_Empty_Environment_None;
@@ -531,11 +534,12 @@ package body Test_Unicode is
    procedure Test_Edge_Unicode_Level_Type_Ordering (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (None < Basic, "None < Basic should hold for Unicode_Level type");
-      Assert (Basic < Extended, "Basic < Extended should hold for Unicode_Level type");
-      Assert (None < Extended, "None < Extended should hold for Unicode_Level type");
-      Assert (not (Basic < None), "not (Basic < None) should hold for Unicode_Level type");
-      Assert (not (Extended < Basic), "not (Extended < Basic) should hold for Unicode_Level type");
+      Assert (Level_Id (None) < Level_Id (Basic), "None < Basic should hold for Unicode_Level type");
+      Assert (Level_Id (Basic) < Level_Id (Extended), "Basic < Extended should hold for Unicode_Level type");
+      Assert (Level_Id (None) < Level_Id (Extended), "None < Extended should hold for Unicode_Level type");
+      Assert (not (Level_Id (Basic) < Level_Id (None)), "not (Basic < None) should hold for Unicode_Level type");
+      Assert
+        (not (Level_Id (Extended) < Level_Id (Basic)), "not (Extended < Basic) should hold for Unicode_Level type");
    end Test_Edge_Unicode_Level_Type_Ordering;
 
    ---------------------------------------------------------------------------
