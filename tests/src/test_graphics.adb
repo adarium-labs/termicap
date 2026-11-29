@@ -17,8 +17,15 @@ with Termicap.Graphics;  use Termicap.Graphics;
 with Termicap.Graphics.IO;
 with Termicap.XTVERSION; use Termicap.XTVERSION;
 use Termicap;
+with Test_Support;
 
 package body Test_Graphics is
+
+   --  Opaque instances keep GNAT from folding assertions on spec constants.
+   function Text_Id is new Test_Support.Opaque (String);
+   function Int_Id is new Test_Support.Opaque (Integer);
+   function Byte_Id is new Test_Support.Opaque (Termicap.Byte);
+   function Apc_Id is new Test_Support.Opaque (APC_Parse_Result);
 
    use type Interfaces.C.unsigned_char;
 
@@ -363,68 +370,73 @@ package body Test_Graphics is
    procedure Test_Constant_Term_Xterm_Kitty (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (TERM_XTERM_KITTY = "xterm-kitty", "FUNC-SXL-004: TERM_XTERM_KITTY should equal ""xterm-kitty""");
+      Assert
+        (Text_Id (TERM_XTERM_KITTY) = "xterm-kitty", "FUNC-SXL-004: TERM_XTERM_KITTY should equal ""xterm-kitty""");
    end Test_Constant_Term_Xterm_Kitty;
 
    procedure Test_Constant_Term_Foot (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (TERM_FOOT = "foot", "FUNC-SXL-004: TERM_FOOT should equal ""foot""");
+      Assert (Text_Id (TERM_FOOT) = "foot", "FUNC-SXL-004: TERM_FOOT should equal ""foot""");
    end Test_Constant_Term_Foot;
 
    procedure Test_Constant_Term_Foot_Extra (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (TERM_FOOT_EXTRA = "foot-extra", "FUNC-SXL-004: TERM_FOOT_EXTRA should equal ""foot-extra""");
+      Assert (Text_Id (TERM_FOOT_EXTRA) = "foot-extra", "FUNC-SXL-004: TERM_FOOT_EXTRA should equal ""foot-extra""");
    end Test_Constant_Term_Foot_Extra;
 
    procedure Test_Constant_Term_Xterm (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (TERM_XTERM = "xterm", "FUNC-SXL-004: TERM_XTERM should equal ""xterm""");
+      Assert (Text_Id (TERM_XTERM) = "xterm", "FUNC-SXL-004: TERM_XTERM should equal ""xterm""");
    end Test_Constant_Term_Xterm;
 
    procedure Test_Constant_Term_Mlterm (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (TERM_MLTERM = "mlterm", "FUNC-SXL-004: TERM_MLTERM should equal ""mlterm""");
+      Assert (Text_Id (TERM_MLTERM) = "mlterm", "FUNC-SXL-004: TERM_MLTERM should equal ""mlterm""");
    end Test_Constant_Term_Mlterm;
 
    procedure Test_Constant_Term_Yaft (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (TERM_YAFT = "yaft", "FUNC-SXL-004: TERM_YAFT should equal ""yaft""");
+      Assert (Text_Id (TERM_YAFT) = "yaft", "FUNC-SXL-004: TERM_YAFT should equal ""yaft""");
    end Test_Constant_Term_Yaft;
 
    procedure Test_Constant_Term_Program_Wezterm (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (TERM_PROGRAM_WEZTERM = "WezTerm", "FUNC-SXL-004: TERM_PROGRAM_WEZTERM should equal ""WezTerm""");
+      Assert
+        (Text_Id (TERM_PROGRAM_WEZTERM) = "WezTerm", "FUNC-SXL-004: TERM_PROGRAM_WEZTERM should equal ""WezTerm""");
    end Test_Constant_Term_Program_Wezterm;
 
    procedure Test_Constant_Term_Program_Iterm2 (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (TERM_PROGRAM_ITERM2 = "iTerm.app", "FUNC-SXL-004: TERM_PROGRAM_ITERM2 should equal ""iTerm.app""");
+      Assert
+        (Text_Id (TERM_PROGRAM_ITERM2) = "iTerm.app", "FUNC-SXL-004: TERM_PROGRAM_ITERM2 should equal ""iTerm.app""");
    end Test_Constant_Term_Program_Iterm2;
 
    procedure Test_Constant_Env_Kitty_Window_Id (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
       Assert
-        (ENV_KITTY_WINDOW_ID = "KITTY_WINDOW_ID", "FUNC-SXL-004: ENV_KITTY_WINDOW_ID should equal ""KITTY_WINDOW_ID""");
+        (Text_Id (ENV_KITTY_WINDOW_ID) = "KITTY_WINDOW_ID",
+         "FUNC-SXL-004: ENV_KITTY_WINDOW_ID should equal ""KITTY_WINDOW_ID""");
    end Test_Constant_Env_Kitty_Window_Id;
 
    procedure Test_Constant_Xtversion_Kitty (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (XTVERSION_NAME_KITTY = "kitty", "FUNC-SXL-004: XTVERSION_NAME_KITTY should equal ""kitty""");
+      Assert (Text_Id (XTVERSION_NAME_KITTY) = "kitty", "FUNC-SXL-004: XTVERSION_NAME_KITTY should equal ""kitty""");
    end Test_Constant_Xtversion_Kitty;
 
    procedure Test_Constant_Xtversion_Wezterm (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (XTVERSION_NAME_WEZTERM = "WezTerm", "FUNC-SXL-004: XTVERSION_NAME_WEZTERM should equal ""WezTerm""");
+      Assert
+        (Text_Id (XTVERSION_NAME_WEZTERM) = "WezTerm", "FUNC-SXL-004: XTVERSION_NAME_WEZTERM should equal ""WezTerm""");
    end Test_Constant_Xtversion_Wezterm;
 
 
@@ -442,9 +454,9 @@ package body Test_Graphics is
       pragma Unreferenced (T);
       First : constant Positive := KITTY_APC_QUERY'First;
    begin
-      Assert (KITTY_APC_QUERY (First) = 16#1B#, "FUNC-SXL-010: KITTY_APC_QUERY byte 1 should be ESC (0x1B)");
+      Assert (Byte_Id (KITTY_APC_QUERY (First)) = 16#1B#, "FUNC-SXL-010: KITTY_APC_QUERY byte 1 should be ESC (0x1B)");
       Assert
-        (KITTY_APC_QUERY (First + 1) = 16#5F#,
+        (Byte_Id (KITTY_APC_QUERY (First + 1)) = 16#5F#,
          "FUNC-SXL-010: KITTY_APC_QUERY byte 2 should be '_' (0x5F, APC introducer)");
    end Test_Apc_Query_Starts_With_ESC_Underscore;
 
@@ -453,9 +465,10 @@ package body Test_Graphics is
       Last : constant Positive := KITTY_APC_QUERY'Last;
    begin
       Assert
-        (KITTY_APC_QUERY (Last - 1) = 16#1B#, "FUNC-SXL-010: KITTY_APC_QUERY penultimate byte should be ESC (0x1B)");
+        (Byte_Id (KITTY_APC_QUERY (Last - 1)) = 16#1B#,
+         "FUNC-SXL-010: KITTY_APC_QUERY penultimate byte should be ESC (0x1B)");
       Assert
-        (KITTY_APC_QUERY (Last) = 16#5C#,
+        (Byte_Id (KITTY_APC_QUERY (Last)) = 16#5C#,
          "FUNC-SXL-010: KITTY_APC_QUERY last byte should be '\' (0x5C, ST terminator)");
    end Test_Apc_Query_Ends_With_ST;
 
@@ -465,14 +478,22 @@ package body Test_Graphics is
       --  G i = 1 , a = q  (8 bytes)
       First : constant Positive := KITTY_APC_QUERY'First;
    begin
-      Assert (KITTY_APC_QUERY (First + 2) = Character'Pos ('G'), "FUNC-SXL-010: payload byte 1 should be 'G'");
-      Assert (KITTY_APC_QUERY (First + 3) = Character'Pos ('i'), "FUNC-SXL-010: payload byte 2 should be 'i'");
-      Assert (KITTY_APC_QUERY (First + 4) = Character'Pos ('='), "FUNC-SXL-010: payload byte 3 should be '='");
-      Assert (KITTY_APC_QUERY (First + 5) = Character'Pos ('1'), "FUNC-SXL-010: payload byte 4 should be '1'");
-      Assert (KITTY_APC_QUERY (First + 6) = Character'Pos (','), "FUNC-SXL-010: payload byte 5 should be ','");
-      Assert (KITTY_APC_QUERY (First + 7) = Character'Pos ('a'), "FUNC-SXL-010: payload byte 6 should be 'a'");
-      Assert (KITTY_APC_QUERY (First + 8) = Character'Pos ('='), "FUNC-SXL-010: payload byte 7 should be '='");
-      Assert (KITTY_APC_QUERY (First + 9) = Character'Pos ('q'), "FUNC-SXL-010: payload byte 8 should be 'q'");
+      Assert
+        (Byte_Id (KITTY_APC_QUERY (First + 2)) = Character'Pos ('G'), "FUNC-SXL-010: payload byte 1 should be 'G'");
+      Assert
+        (Byte_Id (KITTY_APC_QUERY (First + 3)) = Character'Pos ('i'), "FUNC-SXL-010: payload byte 2 should be 'i'");
+      Assert
+        (Byte_Id (KITTY_APC_QUERY (First + 4)) = Character'Pos ('='), "FUNC-SXL-010: payload byte 3 should be '='");
+      Assert
+        (Byte_Id (KITTY_APC_QUERY (First + 5)) = Character'Pos ('1'), "FUNC-SXL-010: payload byte 4 should be '1'");
+      Assert
+        (Byte_Id (KITTY_APC_QUERY (First + 6)) = Character'Pos (','), "FUNC-SXL-010: payload byte 5 should be ','");
+      Assert
+        (Byte_Id (KITTY_APC_QUERY (First + 7)) = Character'Pos ('a'), "FUNC-SXL-010: payload byte 6 should be 'a'");
+      Assert
+        (Byte_Id (KITTY_APC_QUERY (First + 8)) = Character'Pos ('='), "FUNC-SXL-010: payload byte 7 should be '='");
+      Assert
+        (Byte_Id (KITTY_APC_QUERY (First + 9)) = Character'Pos ('q'), "FUNC-SXL-010: payload byte 8 should be 'q'");
    end Test_Apc_Query_Payload_Content;
 
 
@@ -483,19 +504,23 @@ package body Test_Graphics is
    procedure Test_Apc_Result_Not_Present_Neq_OK (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Not_Present /= OK, "FUNC-SXL-011: APC_Parse_Result Not_Present and OK must be distinct literals");
+      Assert
+        (Apc_Id (Not_Present) /= Apc_Id (OK),
+         "FUNC-SXL-011: APC_Parse_Result Not_Present and OK must be distinct literals");
    end Test_Apc_Result_Not_Present_Neq_OK;
 
    procedure Test_Apc_Result_OK_Neq_Error (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (OK /= Error, "FUNC-SXL-011: APC_Parse_Result OK and Error must be distinct literals");
+      Assert (Apc_Id (OK) /= Apc_Id (Error), "FUNC-SXL-011: APC_Parse_Result OK and Error must be distinct literals");
    end Test_Apc_Result_OK_Neq_Error;
 
    procedure Test_Apc_Result_Not_Present_Neq_Error (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Not_Present /= Error, "FUNC-SXL-011: APC_Parse_Result Not_Present and Error must be distinct literals");
+      Assert
+        (Apc_Id (Not_Present) /= Apc_Id (Error),
+         "FUNC-SXL-011: APC_Parse_Result Not_Present and Error must be distinct literals");
    end Test_Apc_Result_Not_Present_Neq_Error;
 
 
@@ -722,14 +747,15 @@ package body Test_Graphics is
    procedure Test_Timeout_Value (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (GRAPHICS_PROBE_TIMEOUT_MS = 1_000, "FUNC-SXL-015: GRAPHICS_PROBE_TIMEOUT_MS should equal 1000");
+      Assert (Int_Id (GRAPHICS_PROBE_TIMEOUT_MS) = 1_000, "FUNC-SXL-015: GRAPHICS_PROBE_TIMEOUT_MS should equal 1000");
    end Test_Timeout_Value;
 
    procedure Test_Timeout_At_Least_100 (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
       Assert
-        (GRAPHICS_PROBE_TIMEOUT_MS >= 100, "FUNC-SXL-015: GRAPHICS_PROBE_TIMEOUT_MS must be >= 100 (spec minimum)");
+        (Int_Id (GRAPHICS_PROBE_TIMEOUT_MS) >= 100,
+         "FUNC-SXL-015: GRAPHICS_PROBE_TIMEOUT_MS must be >= 100 (spec minimum)");
    end Test_Timeout_At_Least_100;
 
 
