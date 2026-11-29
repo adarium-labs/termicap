@@ -5,7 +5,7 @@ version = "1.0.0"
 authors = ["Heziode"]
 maintainers = ["Quentin DAUPRAT (Heziode) <contact@adarium.dev>"]
 maintainers-logins = ["heziode"]
-licenses = "MIT OR Apache-2.0 WITH LLVM-exception"
+licenses = "Apache-2.0 WITH LLVM-exception"
 website = ""
 tags = []
 

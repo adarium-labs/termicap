@@ -5,7 +5,7 @@ version = "1.0.0"
 authors = ["Your Name"]
 maintainers = ["Your Name <heziode@protonmail.com>"]
 maintainers-logins = ["Heziode"]
-licenses = "MIT OR Apache-2.0 WITH LLVM-exception"
+licenses = "Apache-2.0 WITH LLVM-exception"
 website = ""
 tags = []
 
