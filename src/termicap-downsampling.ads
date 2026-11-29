@@ -185,7 +185,6 @@ is
           and then Downsample'Result.RGB_Value.Blue = Color.Blue)
        --  Strip-to-None
        and then (if Target = Termicap.Color.None then Downsample'Result.Level = Termicap.Color.None)
-                --  Monotonicity: result level never exceeds target
        and then Color_Level_Of (Downsample'Result)
                 <= Termicap.Color.Color_Level'Min (Termicap.Color.True_Color, Target);
 
@@ -211,7 +210,6 @@ is
         then Downsample'Result.Level = Termicap.Color.Extended_256 and then Downsample'Result.Index_256 = Index)
        --  Strip-to-None
        and then (if Target = Termicap.Color.None then Downsample'Result.Level = Termicap.Color.None)
-                --  Monotonicity: result level never exceeds min(Extended_256, Target)
        and then Color_Level_Of (Downsample'Result)
                 <= Termicap.Color.Color_Level'Min (Termicap.Color.Extended_256, Target);
 
