@@ -59,7 +59,7 @@ package Test_Clipboard is
    procedure Test_Support_Ordering (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    --  FUNC-C52-001: >= operator: Write_Only >= Write_Only is True
-   procedure Test_Support_Ge_Write_Only_Self (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Support_Write_Gate_Boundary (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    --  FUNC-C52-001: >= operator: Read_Write >= Write_Only is True
    procedure Test_Support_Ge_Read_Write_Vs_Write_Only (T : in out AUnit.Test_Cases.Test_Case'Class);

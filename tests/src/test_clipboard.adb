@@ -14,10 +14,18 @@ with Termicap.Clipboard;   use Termicap.Clipboard;
 with Termicap.Clipboard.IO;
 with Termicap.DA1;         use Termicap.DA1;
 with Termicap.OSC.Parsing; use Termicap.OSC.Parsing;
+with Test_Support;
 
 use type Interfaces.C.unsigned_char;
 
 package body Test_Clipboard is
+
+   --  Opaque instances keep GNAT from folding assertions on spec constants.
+   function Text_Id is new Test_Support.Opaque (String);
+   function Int_Id is new Test_Support.Opaque (Integer);
+   function Byte_Id is new Test_Support.Opaque (Termicap.Byte);
+   function Support_Id is new Test_Support.Opaque (Clipboard_Support);
+   function Parse_Id is new Test_Support.Opaque (OSC52_Parse_Result);
 
    ---------------------------------------------------------------------------
    --  Local aliases to avoid potential hiding between Termicap child packages.
@@ -64,7 +72,8 @@ package body Test_Clipboard is
       Register_Routine
         (T, Test_Support_Read_Write_Is_Last'Access, "FUNC-C52-001: Read_Write is Clipboard_Support'Last");
       Register_Routine (T, Test_Support_Ordering'Access, "FUNC-C52-001: ordering None < Write_Only < Read_Write");
-      Register_Routine (T, Test_Support_Ge_Write_Only_Self'Access, "FUNC-C52-001: Write_Only >= Write_Only is True");
+      Register_Routine
+        (T, Test_Support_Write_Gate_Boundary'Access, "FUNC-C52-001: write-only gate accepts exactly non-None");
       Register_Routine
         (T, Test_Support_Ge_Read_Write_Vs_Write_Only'Access, "FUNC-C52-001: Read_Write >= Write_Only is True");
       Register_Routine (T, Test_Support_None_Not_Ge_Write_Only'Access, "FUNC-C52-001: None >= Write_Only is False");
@@ -226,23 +235,31 @@ package body Test_Clipboard is
    procedure Test_Support_Ordering (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (None < Write_Only, "FUNC-C52-001: None < Write_Only ordering must hold");
-      Assert (Write_Only < Read_Write, "FUNC-C52-001: Write_Only < Read_Write ordering must hold");
-      Assert (None < Read_Write, "FUNC-C52-001: None < Read_Write ordering must hold (transitivity)");
+      Assert (Support_Id (None) < Support_Id (Write_Only), "FUNC-C52-001: None < Write_Only ordering must hold");
+      Assert
+        (Support_Id (Write_Only) < Support_Id (Read_Write), "FUNC-C52-001: Write_Only < Read_Write ordering must hold");
+      Assert
+        (Support_Id (None) < Support_Id (Read_Write),
+         "FUNC-C52-001: None < Read_Write ordering must hold (transitivity)");
    end Test_Support_Ordering;
 
-   procedure Test_Support_Ge_Write_Only_Self (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   procedure Test_Support_Write_Gate_Boundary (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert
-        (Write_Only >= Write_Only, "FUNC-C52-001: Write_Only >= Write_Only must be True (at-least-write-only gate)");
-   end Test_Support_Ge_Write_Only_Self;
+      --  The at-least-write-only gate (Support >= Write_Only) must accept exactly
+      --  the levels other than None. A reflexive check on Write_Only proves nothing.
+      for Level in Clipboard_Support loop
+         Assert
+           ((Support_Id (Level) >= Support_Id (Write_Only)) = (Level /= None),
+            "FUNC-C52-001: the write-only gate must accept exactly the levels other than None");
+      end loop;
+   end Test_Support_Write_Gate_Boundary;
 
    procedure Test_Support_Ge_Read_Write_Vs_Write_Only (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
       Assert
-        (Read_Write >= Write_Only,
+        (Support_Id (Read_Write) >= Support_Id (Write_Only),
          "FUNC-C52-001: Read_Write >= Write_Only must be True (highest level passes write-only gate)");
    end Test_Support_Ge_Read_Write_Vs_Write_Only;
 
@@ -250,7 +267,7 @@ package body Test_Clipboard is
       pragma Unreferenced (T);
    begin
       Assert
-        (not (None >= Write_Only),
+        (not (Support_Id (None) >= Support_Id (Write_Only)),
          "FUNC-C52-001: None >= Write_Only must be False (no clipboard access does not pass gate)");
    end Test_Support_None_Not_Ge_Write_Only;
 
@@ -408,13 +425,15 @@ package body Test_Clipboard is
    procedure Test_DA1_Ps_Clipboard_Access_Value (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (DA1_PS_CLIPBOARD_ACCESS = 52, "FUNC-C52-004: DA1_PS_CLIPBOARD_ACCESS should equal 52");
+      Assert (Int_Id (DA1_PS_CLIPBOARD_ACCESS) = 52, "FUNC-C52-004: DA1_PS_CLIPBOARD_ACCESS should equal 52");
    end Test_DA1_Ps_Clipboard_Access_Value;
 
    procedure Test_DA1_Ps_Clipboard_Access_Positive (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (DA1_PS_CLIPBOARD_ACCESS > 0, "FUNC-C52-004: DA1_PS_CLIPBOARD_ACCESS must be a positive integer constant");
+      Assert
+        (Int_Id (DA1_PS_CLIPBOARD_ACCESS) > 0,
+         "FUNC-C52-004: DA1_PS_CLIPBOARD_ACCESS must be a positive integer constant");
    end Test_DA1_Ps_Clipboard_Access_Positive;
 
 
@@ -425,49 +444,52 @@ package body Test_Clipboard is
    procedure Test_Constant_Term_Program_Wezterm (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (TERM_PROGRAM_WEZTERM = "WezTerm", "FUNC-C52-005: TERM_PROGRAM_WEZTERM should equal ""WezTerm""");
+      Assert
+        (Text_Id (TERM_PROGRAM_WEZTERM) = "WezTerm", "FUNC-C52-005: TERM_PROGRAM_WEZTERM should equal ""WezTerm""");
    end Test_Constant_Term_Program_Wezterm;
 
    procedure Test_Constant_Term_Program_Iterm2 (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (TERM_PROGRAM_ITERM2 = "iTerm.app", "FUNC-C52-005: TERM_PROGRAM_ITERM2 should equal ""iTerm.app""");
+      Assert
+        (Text_Id (TERM_PROGRAM_ITERM2) = "iTerm.app", "FUNC-C52-005: TERM_PROGRAM_ITERM2 should equal ""iTerm.app""");
    end Test_Constant_Term_Program_Iterm2;
 
    procedure Test_Constant_Term_Program_Vscode (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (TERM_PROGRAM_VSCODE = "vscode", "FUNC-C52-005: TERM_PROGRAM_VSCODE should equal ""vscode""");
+      Assert (Text_Id (TERM_PROGRAM_VSCODE) = "vscode", "FUNC-C52-005: TERM_PROGRAM_VSCODE should equal ""vscode""");
    end Test_Constant_Term_Program_Vscode;
 
    procedure Test_Constant_Env_Wt_Session (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (ENV_WT_SESSION = "WT_SESSION", "FUNC-C52-005: ENV_WT_SESSION should equal ""WT_SESSION""");
+      Assert (Text_Id (ENV_WT_SESSION) = "WT_SESSION", "FUNC-C52-005: ENV_WT_SESSION should equal ""WT_SESSION""");
    end Test_Constant_Env_Wt_Session;
 
    procedure Test_Constant_Env_Tmux (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (ENV_TMUX = "TMUX", "FUNC-C52-005: ENV_TMUX should equal ""TMUX""");
+      Assert (Text_Id (ENV_TMUX) = "TMUX", "FUNC-C52-005: ENV_TMUX should equal ""TMUX""");
    end Test_Constant_Env_Tmux;
 
    procedure Test_Constant_Env_Sty (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (ENV_STY = "STY", "FUNC-C52-005: ENV_STY should equal ""STY""");
+      Assert (Text_Id (ENV_STY) = "STY", "FUNC-C52-005: ENV_STY should equal ""STY""");
    end Test_Constant_Env_Sty;
 
    procedure Test_Constant_Term_Xterm_Kitty (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (TERM_XTERM_KITTY = "xterm-kitty", "FUNC-C52-005: TERM_XTERM_KITTY should equal ""xterm-kitty""");
+      Assert
+        (Text_Id (TERM_XTERM_KITTY) = "xterm-kitty", "FUNC-C52-005: TERM_XTERM_KITTY should equal ""xterm-kitty""");
    end Test_Constant_Term_Xterm_Kitty;
 
    procedure Test_Constant_Term_Xterm (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (TERM_XTERM = "xterm", "FUNC-C52-005: TERM_XTERM should equal ""xterm""");
+      Assert (Text_Id (TERM_XTERM) = "xterm", "FUNC-C52-005: TERM_XTERM should equal ""xterm""");
    end Test_Constant_Term_Xterm;
 
    procedure Test_Constants_Non_Empty (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -509,16 +531,17 @@ package body Test_Clipboard is
       pragma Unreferenced (T);
       First : constant Positive := OSC52_QUERY'First;
    begin
-      Assert (OSC52_QUERY (First) = 16#1B#, "FUNC-C52-007: OSC52_QUERY byte 1 should be ESC (0x1B)");
+      Assert (Byte_Id (OSC52_QUERY (First)) = 16#1B#, "FUNC-C52-007: OSC52_QUERY byte 1 should be ESC (0x1B)");
       Assert
-        (OSC52_QUERY (First + 1) = 16#5D#, "FUNC-C52-007: OSC52_QUERY byte 2 should be ']' (0x5D, OSC introducer)");
+        (Byte_Id (OSC52_QUERY (First + 1)) = 16#5D#,
+         "FUNC-C52-007: OSC52_QUERY byte 2 should be ']' (0x5D, OSC introducer)");
    end Test_Query_Starts_With_ESC_Bracket;
 
    procedure Test_Query_Ends_With_BEL (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Last : constant Positive := OSC52_QUERY'Last;
    begin
-      Assert (OSC52_QUERY (Last) = 16#07#, "FUNC-C52-007: OSC52_QUERY last byte should be BEL (0x07)");
+      Assert (Byte_Id (OSC52_QUERY (Last)) = 16#07#, "FUNC-C52-007: OSC52_QUERY last byte should be BEL (0x07)");
    end Test_Query_Ends_With_BEL;
 
    procedure Test_Query_Payload_Content (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -526,12 +549,18 @@ package body Test_Clipboard is
       --  Bytes 3..9 (offset from First) encode: 5 2 ; c ; ? BEL
       First : constant Positive := OSC52_QUERY'First;
    begin
-      Assert (OSC52_QUERY (First + 2) = Character'Pos ('5'), "FUNC-C52-007: OSC52_QUERY byte 3 should be '5'");
-      Assert (OSC52_QUERY (First + 3) = Character'Pos ('2'), "FUNC-C52-007: OSC52_QUERY byte 4 should be '2'");
-      Assert (OSC52_QUERY (First + 4) = Character'Pos (';'), "FUNC-C52-007: OSC52_QUERY byte 5 should be ';'");
-      Assert (OSC52_QUERY (First + 5) = Character'Pos ('c'), "FUNC-C52-007: OSC52_QUERY byte 6 should be 'c'");
-      Assert (OSC52_QUERY (First + 6) = Character'Pos (';'), "FUNC-C52-007: OSC52_QUERY byte 7 should be ';'");
-      Assert (OSC52_QUERY (First + 7) = Character'Pos ('?'), "FUNC-C52-007: OSC52_QUERY byte 8 should be '?'");
+      Assert
+        (Byte_Id (OSC52_QUERY (First + 2)) = Character'Pos ('5'), "FUNC-C52-007: OSC52_QUERY byte 3 should be '5'");
+      Assert
+        (Byte_Id (OSC52_QUERY (First + 3)) = Character'Pos ('2'), "FUNC-C52-007: OSC52_QUERY byte 4 should be '2'");
+      Assert
+        (Byte_Id (OSC52_QUERY (First + 4)) = Character'Pos (';'), "FUNC-C52-007: OSC52_QUERY byte 5 should be ';'");
+      Assert
+        (Byte_Id (OSC52_QUERY (First + 5)) = Character'Pos ('c'), "FUNC-C52-007: OSC52_QUERY byte 6 should be 'c'");
+      Assert
+        (Byte_Id (OSC52_QUERY (First + 6)) = Character'Pos (';'), "FUNC-C52-007: OSC52_QUERY byte 7 should be ';'");
+      Assert
+        (Byte_Id (OSC52_QUERY (First + 7)) = Character'Pos ('?'), "FUNC-C52-007: OSC52_QUERY byte 8 should be '?'");
    end Test_Query_Payload_Content;
 
 
@@ -542,19 +571,25 @@ package body Test_Clipboard is
    procedure Test_Parse_Result_Not_Present_Neq_Valid (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Not_Present /= Valid_Response, "FUNC-C52-008: Not_Present and Valid_Response must be distinct literals");
+      Assert
+        (Parse_Id (Not_Present) /= Parse_Id (Valid_Response),
+         "FUNC-C52-008: Not_Present and Valid_Response must be distinct literals");
    end Test_Parse_Result_Not_Present_Neq_Valid;
 
    procedure Test_Parse_Result_Valid_Neq_Malformed (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Valid_Response /= Malformed, "FUNC-C52-008: Valid_Response and Malformed must be distinct literals");
+      Assert
+        (Parse_Id (Valid_Response) /= Parse_Id (Malformed),
+         "FUNC-C52-008: Valid_Response and Malformed must be distinct literals");
    end Test_Parse_Result_Valid_Neq_Malformed;
 
    procedure Test_Parse_Result_Not_Present_Neq_Malformed (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Not_Present /= Malformed, "FUNC-C52-008: Not_Present and Malformed must be distinct literals");
+      Assert
+        (Parse_Id (Not_Present) /= Parse_Id (Malformed),
+         "FUNC-C52-008: Not_Present and Malformed must be distinct literals");
    end Test_Parse_Result_Not_Present_Neq_Malformed;
 
 
@@ -824,14 +859,16 @@ package body Test_Clipboard is
    procedure Test_Timeout_Value (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (CLIPBOARD_PROBE_TIMEOUT_MS = 1_000, "FUNC-C52-015: CLIPBOARD_PROBE_TIMEOUT_MS should equal 1000 ms");
+      Assert
+        (Int_Id (CLIPBOARD_PROBE_TIMEOUT_MS) = 1_000, "FUNC-C52-015: CLIPBOARD_PROBE_TIMEOUT_MS should equal 1000 ms");
    end Test_Timeout_Value;
 
    procedure Test_Timeout_At_Least_100 (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
       Assert
-        (CLIPBOARD_PROBE_TIMEOUT_MS >= 100, "FUNC-C52-015: CLIPBOARD_PROBE_TIMEOUT_MS must be >= 100 (spec minimum)");
+        (Int_Id (CLIPBOARD_PROBE_TIMEOUT_MS) >= 100,
+         "FUNC-C52-015: CLIPBOARD_PROBE_TIMEOUT_MS must be >= 100 (spec minimum)");
    end Test_Timeout_At_Least_100;
 
 
