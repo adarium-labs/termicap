@@ -1,6 +1,6 @@
 name = "full_capabilities_demo"
 description = "Usage examples for Termicap.Capabilities Full detection API"
-version = "1.0.0"
+version = "1.0.1"
 
 authors = ["Heziode"]
 maintainers = ["Quentin DAUPRAT (Heziode) <contact@adarium.dev>"]

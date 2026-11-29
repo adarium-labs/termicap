@@ -1,6 +1,6 @@
 name = "terminfo_demo"
 description = "Usage example for Termicap.Terminfo.IO; terminfo database parsing"
-version = "1.0.0"
+version = "1.0.1"
 
 authors = ["Heziode"]
 maintainers = ["Quentin DAUPRAT (Heziode) <contact@adarium.dev>"]

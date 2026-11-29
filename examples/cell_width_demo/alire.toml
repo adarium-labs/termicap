@@ -1,6 +1,6 @@
 name = "cell_width_demo"
 description = "Usage example for Termicap.Cell_Width (cell width measurement tables)"
-version = "1.0.0"
+version = "1.0.1"
 
 authors = ["Heziode"]
 maintainers = ["Quentin DAUPRAT (Heziode) <contact@adarium.dev>"]

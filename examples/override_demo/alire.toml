@@ -1,6 +1,6 @@
 name = "override_demo"
 description = "Usage examples for Termicap.Override - global enable/disable override"
-version = "1.0.0"
+version = "1.0.1"
 
 authors = ["Heziode"]
 maintainers = ["Quentin DAUPRAT (Heziode) <contact@adarium.dev>"]

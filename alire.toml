@@ -1,6 +1,6 @@
 name = "termicap"
 description = "Cross-platform terminal capability detection (color, TTY, ...)"
-version = "1.0.0"
+version = "1.0.1"
 
 long-description = '''
 Terminal capability detection for Ada/SPARK. Cross-platform, dependency-light, no rendering layer attached.
