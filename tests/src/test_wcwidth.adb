@@ -10,8 +10,12 @@ with AUnit.Test_Cases; use AUnit.Test_Cases.Registration;
 
 with Termicap.Unicode; use Termicap.Unicode;
 with Termicap.Wcwidth; use Termicap.Wcwidth;
+with Test_Support;
 
 package body Test_Wcwidth is
+
+   function Level_Id is new Test_Support.Opaque (Wcwidth_Level);
+   function Int_Id is new Test_Support.Opaque (Integer);
 
    overriding
    function Name (T : Test_Case) return AUnit.Message_String is
@@ -87,7 +91,9 @@ package body Test_Wcwidth is
 
       --  FUNC-WCW-013: integration smoke tests
       Register_Routine
-        (T, Test_Probe_Returns_Valid_Level'Access, "FUNC-WCW-013: Probe_Wcwidth_Level returns a valid Wcwidth_Level");
+        (T,
+         Test_Probe_Returns_Valid_Level'Access,
+         "FUNC-WCW-013: Probe_Wcwidth_Level returns Unknown under the C locale");
       Register_Routine
         (T,
          Test_Probe_Cache_Consistency'Access,
@@ -105,14 +111,15 @@ package body Test_Wcwidth is
    procedure Test_Sentinel_Uni3_Value (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (WCW_SENTINEL_UNI3 = 16#28FF#, "WCW_SENTINEL_UNI3 should equal 16#28FF# (U+28FF Braille Pattern)");
+      Assert
+        (Int_Id (WCW_SENTINEL_UNI3) = 16#28FF#, "WCW_SENTINEL_UNI3 should equal 16#28FF# (U+28FF Braille Pattern)");
    end Test_Sentinel_Uni3_Value;
 
    procedure Test_Sentinel_Uni13_Value (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
       Assert
-        (WCW_SENTINEL_UNI13 = 16#1FB38#,
+        (Int_Id (WCW_SENTINEL_UNI13) = 16#1FB38#,
          "WCW_SENTINEL_UNI13 should equal 16#1FB38# (U+1FB38 Upper Left Block Sextant)");
    end Test_Sentinel_Uni13_Value;
 
@@ -120,7 +127,7 @@ package body Test_Wcwidth is
       pragma Unreferenced (T);
    begin
       Assert
-        (WCW_SENTINEL_UNI16 = 16#1CD00#,
+        (Int_Id (WCW_SENTINEL_UNI16) = 16#1CD00#,
          "WCW_SENTINEL_UNI16 should equal 16#1CD00# (U+1CD00 Symbols for Legacy Computing Supplement)");
    end Test_Sentinel_Uni16_Value;
 
@@ -133,13 +140,22 @@ package body Test_Wcwidth is
       --  Codepoints are not numerically sorted by Unicode version; the Wcwidth_Level
       --  enumeration (not the codepoint values) provides the version ordering.
       --  This test verifies the documented codepoint values are mutually distinct.
-      Assert (WCW_SENTINEL_UNI3 /= WCW_SENTINEL_UNI13, "WCW_SENTINEL_UNI3 and WCW_SENTINEL_UNI13 must be distinct");
-      Assert (WCW_SENTINEL_UNI13 /= WCW_SENTINEL_UNI16, "WCW_SENTINEL_UNI13 and WCW_SENTINEL_UNI16 must be distinct");
-      Assert (WCW_SENTINEL_UNI3 /= WCW_SENTINEL_UNI16, "WCW_SENTINEL_UNI3 and WCW_SENTINEL_UNI16 must be distinct");
-      --  UNI3 is smallest; UNI16 is in the middle; UNI13 is largest (different blocks)
-      Assert (WCW_SENTINEL_UNI3 < WCW_SENTINEL_UNI16, "WCW_SENTINEL_UNI3 (16#28FF#) < WCW_SENTINEL_UNI16 (16#1CD00#)");
       Assert
-        (WCW_SENTINEL_UNI16 < WCW_SENTINEL_UNI13, "WCW_SENTINEL_UNI16 (16#1CD00#) < WCW_SENTINEL_UNI13 (16#1FB38#)");
+        (Int_Id (WCW_SENTINEL_UNI3) /= Int_Id (WCW_SENTINEL_UNI13),
+         "WCW_SENTINEL_UNI3 and WCW_SENTINEL_UNI13 must be distinct");
+      Assert
+        (Int_Id (WCW_SENTINEL_UNI13) /= Int_Id (WCW_SENTINEL_UNI16),
+         "WCW_SENTINEL_UNI13 and WCW_SENTINEL_UNI16 must be distinct");
+      Assert
+        (Int_Id (WCW_SENTINEL_UNI3) /= Int_Id (WCW_SENTINEL_UNI16),
+         "WCW_SENTINEL_UNI3 and WCW_SENTINEL_UNI16 must be distinct");
+      --  UNI3 is smallest; UNI16 is in the middle; UNI13 is largest (different blocks)
+      Assert
+        (Int_Id (WCW_SENTINEL_UNI3) < Int_Id (WCW_SENTINEL_UNI16),
+         "WCW_SENTINEL_UNI3 (16#28FF#) < WCW_SENTINEL_UNI16 (16#1CD00#)");
+      Assert
+        (Int_Id (WCW_SENTINEL_UNI16) < Int_Id (WCW_SENTINEL_UNI13),
+         "WCW_SENTINEL_UNI16 (16#1CD00#) < WCW_SENTINEL_UNI13 (16#1FB38#)");
    end Test_Sentinels_Ordered;
 
    ---------------------------------------------------------------------------
@@ -161,12 +177,12 @@ package body Test_Wcwidth is
    procedure Test_Wcwidth_Level_Ordering (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Unknown < Unicode_3, "Unknown should be less than Unicode_3");
-      Assert (Unicode_3 < Unicode_13, "Unicode_3 should be less than Unicode_13");
-      Assert (Unicode_13 < Unicode_16, "Unicode_13 should be less than Unicode_16");
-      Assert (Unknown < Unicode_13, "Unknown should be less than Unicode_13");
-      Assert (Unknown < Unicode_16, "Unknown should be less than Unicode_16");
-      Assert (Unicode_3 < Unicode_16, "Unicode_3 should be less than Unicode_16");
+      Assert (Level_Id (Unknown) < Level_Id (Unicode_3), "Unknown should be less than Unicode_3");
+      Assert (Level_Id (Unicode_3) < Level_Id (Unicode_13), "Unicode_3 should be less than Unicode_13");
+      Assert (Level_Id (Unicode_13) < Level_Id (Unicode_16), "Unicode_13 should be less than Unicode_16");
+      Assert (Level_Id (Unknown) < Level_Id (Unicode_13), "Unknown should be less than Unicode_13");
+      Assert (Level_Id (Unknown) < Level_Id (Unicode_16), "Unknown should be less than Unicode_16");
+      Assert (Level_Id (Unicode_3) < Level_Id (Unicode_16), "Unicode_3 should be less than Unicode_16");
    end Test_Wcwidth_Level_Ordering;
 
    procedure Test_Wcwidth_Level_Max (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -290,13 +306,12 @@ package body Test_Wcwidth is
       pragma Unreferenced (T);
       --  Verify Result >= Env_Level for all 12 combinations
    begin
-      --  Env = None
-      Assert (Refine_Unicode_Level (None, Unknown) >= None, "Refine(None, Unknown): result >= None (no downgrade)");
-      Assert (Refine_Unicode_Level (None, Unicode_3) >= None, "Refine(None, Unicode_3): result >= None (no downgrade)");
-      Assert
-        (Refine_Unicode_Level (None, Unicode_13) >= None, "Refine(None, Unicode_13): result >= None (no downgrade)");
-      Assert
-        (Refine_Unicode_Level (None, Unicode_16) >= None, "Refine(None, Unicode_16): result >= None (no downgrade)");
+      --  Env = None: exact mapping from FUNC-WCW-005 (None is the lowest level, so
+      --  a ">= None" check could never fail).
+      Assert (Refine_Unicode_Level (None, Unknown) = None, "Refine(None, Unknown) must stay None (no upgrade)");
+      Assert (Refine_Unicode_Level (None, Unicode_3) = Basic, "Refine(None, Unicode_3) must be Basic");
+      Assert (Refine_Unicode_Level (None, Unicode_13) = Basic, "Refine(None, Unicode_13) must be Basic");
+      Assert (Refine_Unicode_Level (None, Unicode_16) = Extended, "Refine(None, Unicode_16) must be Extended");
 
       --  Env = Basic
       Assert (Refine_Unicode_Level (Basic, Unknown) >= Basic, "Refine(Basic, Unknown): result >= Basic (no downgrade)");
@@ -397,13 +412,13 @@ package body Test_Wcwidth is
       pragma Unreferenced (T);
       Level : Wcwidth_Level;
    begin
-      --  Call Probe_Wcwidth_Level and verify the result is a valid Wcwidth_Level value.
-      --  The actual value is locale-dependent; we only verify the type contract here
-      --  by checking the result lies within the enumeration bounds.
+      --  The library never calls setlocale() itself, so this process runs in the
+      --  "C" LC_CTYPE locale. FUNC-WCW-006: the probe must then return Unknown
+      --  without calling wcwidth(). A range check on the enumeration could not fail.
       Level := Probe_Wcwidth_Level;
       Assert
-        (Level >= Wcwidth_Level'First and then Level <= Wcwidth_Level'Last,
-         "Probe_Wcwidth_Level should return a valid Wcwidth_Level value within enumeration bounds");
+        (Level = Unknown,
+         "Probe_Wcwidth_Level must return Unknown under the default C locale (FUNC-WCW-006)");
    end Test_Probe_Returns_Valid_Level;
 
    procedure Test_Probe_Cache_Consistency (T : in out AUnit.Test_Cases.Test_Case'Class) is
