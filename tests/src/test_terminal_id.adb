@@ -338,7 +338,7 @@ package body Test_Terminal_Id is
 
    procedure Test_Unknown_All_Absent (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Env    : Environment := EMPTY_ENVIRONMENT;
+      Env    : constant Environment := EMPTY_ENVIRONMENT;
       Result : Terminal_Identity;
    begin
       --  Completely empty environment — no detection variable is present
@@ -528,7 +528,7 @@ package body Test_Terminal_Id is
 
    procedure Test_String_Fields_Empty_When_Absent (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Env    : Environment := EMPTY_ENVIRONMENT;
+      Env    : constant Environment := EMPTY_ENVIRONMENT;
       Result : Terminal_Identity;
    begin
       --  When TERM_PROGRAM, TERM_PROGRAM_VERSION, and TERM are all absent,
