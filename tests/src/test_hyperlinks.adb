@@ -14,8 +14,12 @@ with Termicap.Environment; use Termicap.Environment;
 with Termicap.Hyperlinks;  use Termicap.Hyperlinks;
 with Termicap.Terminal_Id; use Termicap.Terminal_Id;
 with Termicap.XTVERSION;   use Termicap.XTVERSION;
+with Test_Support;
 
 package body Test_Hyperlinks is
+
+   function Support_Id is new Test_Support.Opaque (Hyperlinks_Support);
+   function Provenance_Id is new Test_Support.Opaque (Hyperlinks_Provenance);
 
    ---------------------------------------------------------------------------
    --  Private helpers
@@ -54,12 +58,6 @@ package body Test_Hyperlinks is
    begin
       return (Status => Timeout);
    end XTV_Timeout;
-
-   --  Build an XTVERSION_Result with Status = Parse_Error.
-   function XTV_Parse_Error return XTVERSION_Result is
-   begin
-      return (Status => Parse_Error);
-   end XTV_Parse_Error;
 
    ---------------------------------------------------------------------------
    --  Register_Tests
@@ -239,25 +237,28 @@ package body Test_Hyperlinks is
    procedure Test_Support_Enum_Distinct (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Unsupported /= Likely_Supported, "Unsupported /= Likely_Supported");
-      Assert (Unsupported /= Supported, "Unsupported /= Supported");
-      Assert (Unsupported /= Unknown, "Unsupported /= Unknown");
-      Assert (Likely_Supported /= Supported, "Likely_Supported /= Supported");
-      Assert (Likely_Supported /= Unknown, "Likely_Supported /= Unknown");
-      Assert (Supported /= Unknown, "Supported /= Unknown");
+      Assert
+        (Support_Id (Unsupported) /= Support_Id (Likely_Supported), "Unsupported /= Likely_Supported");
+      Assert (Support_Id (Unsupported) /= Support_Id (Supported), "Unsupported /= Supported");
+      Assert (Support_Id (Unsupported) /= Support_Id (Unknown), "Unsupported /= Unknown");
+      Assert (Support_Id (Likely_Supported) /= Support_Id (Supported), "Likely_Supported /= Supported");
+      Assert (Support_Id (Likely_Supported) /= Support_Id (Unknown), "Likely_Supported /= Unknown");
+      Assert (Support_Id (Supported) /= Support_Id (Unknown), "Supported /= Unknown");
    end Test_Support_Enum_Distinct;
 
    procedure Test_Provenance_Enum_Distinct (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Default /= Env_Excluded, "Default /= Env_Excluded");
-      Assert (Default /= Env_Known_Good, "Default /= Env_Known_Good");
-      Assert (Default /= Env_Unknown, "Default /= Env_Unknown");
-      Assert (Default /= XTVERSION_Confirmed, "Default /= XTVERSION_Confirmed");
-      Assert (Default /= XTVERSION_Rejected, "Default /= XTVERSION_Rejected");
-      Assert (Default /= XTVERSION_Unresolved, "Default /= XTVERSION_Unresolved");
-      Assert (Env_Excluded /= Env_Known_Good, "Env_Excluded /= Env_Known_Good");
-      Assert (XTVERSION_Confirmed /= XTVERSION_Rejected, "XTVERSION_Confirmed /= XTVERSION_Rejected");
+      Assert (Provenance_Id (Default) /= Provenance_Id (Env_Excluded), "Default /= Env_Excluded");
+      Assert (Provenance_Id (Default) /= Provenance_Id (Env_Known_Good), "Default /= Env_Known_Good");
+      Assert (Provenance_Id (Default) /= Provenance_Id (Env_Unknown), "Default /= Env_Unknown");
+      Assert (Provenance_Id (Default) /= Provenance_Id (XTVERSION_Confirmed), "Default /= XTVERSION_Confirmed");
+      Assert (Provenance_Id (Default) /= Provenance_Id (XTVERSION_Rejected), "Default /= XTVERSION_Rejected");
+      Assert (Provenance_Id (Default) /= Provenance_Id (XTVERSION_Unresolved), "Default /= XTVERSION_Unresolved");
+      Assert (Provenance_Id (Env_Excluded) /= Provenance_Id (Env_Known_Good), "Env_Excluded /= Env_Known_Good");
+      Assert
+        (Provenance_Id (XTVERSION_Confirmed) /= Provenance_Id (XTVERSION_Rejected),
+         "XTVERSION_Confirmed /= XTVERSION_Rejected");
    end Test_Provenance_Enum_Distinct;
 
    ---------------------------------------------------------------------------
