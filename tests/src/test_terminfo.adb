@@ -8,13 +8,8 @@
 with AUnit.Assertions;              use AUnit.Assertions;
 with AUnit.Test_Cases; use AUnit.Test_Cases.Registration;
 
-with Interfaces.C;
-
 with Termicap.Terminfo; use Termicap.Terminfo;
 use Termicap;
-
-use type Termicap.Terminfo.Terminfo_Format;
-use type Termicap.Terminfo.Boolean_Cap_Value;
 
 package body Test_Terminfo is
 
@@ -62,7 +57,7 @@ package body Test_Terminfo is
      (Names_Size : Natural; Bool_Count : Natural; Num_Count : Natural; String_Count : Natural; Table_Size : Natural)
       return Byte_Array
    is
-      H : Byte_Array (1 .. 12) :=
+      H : constant Byte_Array (1 .. 12) :=
         [16#1A#,
          16#01#,                                --  Magic: Legacy_16bit
          LE16_Lo (Names_Size),
@@ -78,28 +73,6 @@ package body Test_Terminfo is
    begin
       return H;
    end Make_Legacy_Header;
-
-   --  Build the 12-byte header for an extended-32bit buffer.
-   function Make_Extended_Header_Bytes
-     (Names_Size : Natural; Bool_Count : Natural; Num_Count : Natural; String_Count : Natural; Table_Size : Natural)
-      return Byte_Array
-   is
-      H : Byte_Array (1 .. 12) :=
-        [16#1E#,
-         16#02#,                                --  Magic: Extended_32bit
-         LE16_Lo (Names_Size),
-         LE16_Hi (Names_Size),
-         LE16_Lo (Bool_Count),
-         LE16_Hi (Bool_Count),
-         LE16_Lo (Num_Count),
-         LE16_Hi (Num_Count),
-         LE16_Lo (String_Count),
-         LE16_Hi (String_Count),
-         LE16_Lo (Table_Size),
-         LE16_Hi (Table_Size)];
-   begin
-      return H;
-   end Make_Extended_Header_Bytes;
 
    overriding
    function Name (T : Test_Case) return AUnit.Message_String is
@@ -411,7 +384,7 @@ package body Test_Terminfo is
       function Enc_Hi (V : Integer) return Byte
       is (B ((V / 256 + (if V < -127 then 256 else 0)) mod 256));
 
-      Buf : Byte_Array (1 .. 26) :=
+      Buf : constant Byte_Array (1 .. 26) :=
         [16#1A#,
          16#01#,  --  Magic: Legacy_16bit
          16#02#,
@@ -1026,7 +999,7 @@ package body Test_Terminfo is
    --  The extended name is given by the 4-byte Name_Data parameter ("RGB\0" or "Tc\0\0").
    function Make_Ext_Bool_Buffer (Name_Data : Byte_Array; Bool_Val : Byte) return Byte_Array is
       --  Name_Data must be exactly 4 bytes (name + NUL + optional pad).
-      Buf : Byte_Array (1 .. 32) :=
+      Buf : constant Byte_Array (1 .. 32) :=
         [ --  Standard header
          16#1A#,
          16#01#,
