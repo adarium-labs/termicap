@@ -27,8 +27,7 @@ package body Test_OSC_Parsing is
    TERM_C   : constant Byte := 16#63#;  --  c (0x63), DA1 terminator
    DCS_P    : constant Byte := 16#50#;  --  P (0x50), DCS introducer second byte
    ST_BACK  : constant Byte := 16#5C#;  --  \ (0x5C), ST second byte
-   DIG_0    : constant Byte := 16#30#;  --  '0'
-   DIG_1    : constant Byte := 16#31#;  --  '1'
+   DIG_1   : constant Byte := 16#31#;  --  '1'
    DIG_2    : constant Byte := 16#32#;  --  '2'
    DIG_4    : constant Byte := 16#34#;  --  '4'
    DIG_5    : constant Byte := 16#35#;  --  '5'
@@ -103,7 +102,7 @@ package body Test_OSC_Parsing is
         (T, Test_Parse_DA1_Incomplete'Access, "FUNC-OSC-010: Incomplete DA1 (no terminating c) -> Count=0");
       Register_Routine (T, Test_Parse_DA1_Wrong_Prefix'Access, "FUNC-OSC-010: Wrong prefix (no ? after [) -> Count=0");
       Register_Routine
-        (T, Test_Parse_DA1_Count_Bounded'Access, "FUNC-OSC-010: Count <= MAX_DA1_PARAMS postcondition holds");
+        (T, Test_Parse_DA1_Count_Bounded'Access, "FUNC-OSC-010: Count and values of a two-parameter DA1 response");
       Register_Routine
         (T, Test_Parse_DA1_Multi_Digit_Params'Access, "FUNC-OSC-010: ESC [ ? 1 5 ; 2 2 c -> Count=2, Values=(15,22)");
 
@@ -445,17 +444,15 @@ package body Test_OSC_Parsing is
 
    procedure Test_Parse_DA1_Count_Bounded (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      --  Valid DA1 with two parameters — verify postcondition Count <= MAX_DA1_PARAMS
+      --  Valid DA1 "ESC [ ? 64 ; 1 c": two parameters, 64 and 1. The bound
+      --  Count <= MAX_DA1_PARAMS is enforced by the subtype, so the test
+      --  checks the parsed count and values instead.
       Buf    : constant Byte_Array (1 .. 8) := [ESC_BYTE, CSI_L, QUEST, DIG_6, DIG_4, SEMI, DIG_1, TERM_C];
       Result : constant DA1_Params := Parse_DA1_Response (Buf, Buf'Length);
    begin
-      Assert
-        (Result.Count <= MAX_DA1_PARAMS,
-         "Parse_DA1_Response postcondition: Count <= MAX_DA1_PARAMS violated,"
-         & " Count="
-         & Natural'Image (Result.Count)
-         & " MAX_DA1_PARAMS="
-         & Natural'Image (MAX_DA1_PARAMS));
+      Assert (Result.Count = 2, "DA1 ""?64;1c"" should parse to Count = 2, got" & Natural'Image (Result.Count));
+      Assert (Result.Values (1) = 64, "first DA1 parameter should be 64");
+      Assert (Result.Values (2) = 1, "second DA1 parameter should be 1");
    end Test_Parse_DA1_Count_Bounded;
 
    procedure Test_Parse_DA1_Multi_Digit_Params (T : in out AUnit.Test_Cases.Test_Case'Class) is
