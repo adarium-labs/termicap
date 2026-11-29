@@ -85,9 +85,8 @@ own initiative.
 
 Unreviewed prompt output is slop, and it is closed without review. Open one pull request
 at a time. Discuss a large change in an issue first. A bug report includes a reproducer.
-Report security problems in private, never in a public issue or pull request. The
-repository has no `SECURITY.md` yet: until it does, report them to the maintainer at
-`contact@adarium.dev`, the address listed in `alire.toml`.
+Report security problems in private, as [SECURITY.md](SECURITY.md) describes, never in a
+public issue or pull request.
 
 ## Enforcement
 

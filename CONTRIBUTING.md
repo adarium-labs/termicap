@@ -15,9 +15,8 @@ conformance shims are all welcome.
 - **Generative-AI tools are allowed.** The rules are in [AI_POLICY.md](AI_POLICY.md): a human
   opens the pull request and owns every line, substantial AI use is declared in the pull request
   description, and commits carry no AI trailer.
-- **Security problems are never reported in a public issue or pull request.** The repository has
-  no `SECURITY.md` yet: report them privately to the maintainer at `contact@adarium.dev`, the
-  address listed in `alire.toml`.
+- **Security problems are never reported in a public issue or pull request.** See
+  [SECURITY.md](SECURITY.md) for the private reporting channel.
 
 ## Building and checking
 
