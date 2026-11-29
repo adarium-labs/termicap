@@ -221,12 +221,6 @@ is
          return;
       end if;
 
-      --  Validate that offsets are within the Buffer index range.
-      --  (Specifically, Bool_Section_Offset must be a valid Positive.)
-      if Bool_Off < 1 then
-         return;
-      end if;
-
       --  Populate the output header.
       Header :=
         (Format              => Format,
@@ -606,7 +600,7 @@ is
       --  Iterate over all name entries.
       for I in 0 .. Total_Name_Count - 1 loop
          pragma Loop_Variant (Increases => I);
-         pragma Loop_Invariant (I >= 0 and then I < Total_Name_Count);
+         pragma Loop_Invariant (I < Total_Name_Count);
 
          --  Offset of this name's 16-bit offset entry in the string offset table.
          Name_Offset_Pos := Name_Offsets_Start + I * 2;

@@ -17,7 +17,6 @@
 
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Termicap.Environment;  use Termicap.Environment;
-with Termicap.Terminal_Id;
 
 package body Termicap.Terminal_Id
   with SPARK_Mode => Off

@@ -133,7 +133,8 @@ package body Termicap.Terminfo.IO is
 
       --  Step 2: Build the candidate directory list.
       declare
-         type Dir_Array is array (1 .. MAX_DIRS) of access String;
+         type Dir_Ptr   is access String;
+         type Dir_Array is array (1 .. MAX_DIRS) of Dir_Ptr;
          Dirs      : Dir_Array := [others => null];
          Dir_Count : Natural := 0;
 

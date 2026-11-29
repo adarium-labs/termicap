@@ -16,7 +16,6 @@ with Termicap.Clipboard.IO;
 with Termicap.DA1.IO;
 with Termicap.Environment.Capture;
 with Termicap.Graphics.IO;
-with Termicap.Hyperlinks;
 with Termicap.Keyboard.IO;
 with Termicap.Mouse.IO;
 with Termicap.XTVERSION.IO;
