@@ -65,7 +65,7 @@ website = "https://github.com/adarium-labs/termicap"
 tags = ["terminal", "capability", "detection", "color", "tty", "is-tty", "spark", "cross-platform", "windows", "linux", "macos", "bsd"]
 
 [[depends-on]]
-sparklib = "^15.1.0"
+sparklib = "^16.1.0"
 
 [depends-on.'case(os)'.windows]
 win32ada = "^26.0.0"
